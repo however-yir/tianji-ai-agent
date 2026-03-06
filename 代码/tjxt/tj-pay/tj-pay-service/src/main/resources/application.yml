@@ -23,14 +23,14 @@ tj:
   jdbc:
     database: tj_pay
   pay:
-    notifyHost: https://6b9f16dd.r2.cpolar.top/ps
+    notifyHost: ${PAY_NOTIFY_HOST:https://example.com/ps}
     ali:
-      appId: "2021002173680104"
-      merchantPrivateKey: "REMOVED"
-      publicKey: "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhUnjdAKwZApwZEcfq+5L0pa77Vg3mqcoXv+th8RR0SYotkPsH1f2JkbS48ySaSCM6YNWSMNfqp5qdOla2zUJOBnJ/yaBg7s7fVD6V3M2mEog8kCDYGKt/3P4VII3xYl8lFYMQ3IcFRELkxCBBCA8JDKmf5z2R4F/Z/jFFEuOwxaJvp+7Ke9OzZHYdWGNnU6QP8YYLYUeX7VNZLHEuly34ExAw6A+yJkNDsYEho2Lu31QjT2pLh9g+88MlRfiI92iN25O9NVdeM4f5RcpvBPrBQZQs9tlFmALYSFS3prIf3FAobWM+W7iwxT6J25nFIhst1DdJQfIBpaeRUJVTkn99QIDAQAB"
+      appId: "${ALI_APP_ID:REPLACE_ME}"
+      merchantPrivateKey: "${ALI_MERCHANT_PRIVATE_KEY:REPLACE_ME}"
+      publicKey: "${ALI_PUBLIC_KEY:REPLACE_ME}"
     wx:
-      appId: "wx0ca99a203b1e9943"
-      mchId: "1561414331"
-      mchSerialNo: "4B3B3DC35414AD50B1B755BAF8DE9CC7CF407606"
-      privateKey: "REMOVED"
-      apiV3Key: "REMOVED"
+      appId: "${WX_APP_ID:REPLACE_ME}"
+      mchId: "${WX_MCH_ID:REPLACE_ME}"
+      mchSerialNo: "${WX_MCH_SERIAL_NO:REPLACE_ME}"
+      privateKey: "${WX_PRIVATE_KEY:REPLACE_ME}"
+      apiV3Key: "${WX_API_V3_KEY:REPLACE_ME}"
