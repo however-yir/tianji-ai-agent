@@ -83,12 +83,12 @@ public class AliPayTest {
         config.protocol = "https";
         config.gatewayHost = "openapi.alipay.com";
         config.signType = "RSA2";
-        config.appId = "2021002173680104";
-        // 为避免私钥随源码泄露，推荐从文件中读取私钥字符串而不是写入源码中
-        config.merchantPrivateKey = "REMOVED";
-        config.alipayPublicKey = "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAhUnjdAKwZApwZEcfq+5L0pa77Vg3mqcoXv+th8RR0SYotkPsH1f2JkbS48ySaSCM6YNWSMNfqp5qdOla2zUJOBnJ/yaBg7s7fVD6V3M2mEog8kCDYGKt/3P4VII3xYl8lFYMQ3IcFRELkxCBBCA8JDKmf5z2R4F/Z/jFFEuOwxaJvp+7Ke9OzZHYdWGNnU6QP8YYLYUeX7VNZLHEuly34ExAw6A+yJkNDsYEho2Lu31QjT2pLh9g+88MlRfiI92iN25O9NVdeM4f5RcpvBPrBQZQs9tlFmALYSFS3prIf3FAobWM+W7iwxT6J25nFIhst1DdJQfIBpaeRUJVTkn99QIDAQAB";
-        //可设置异步通知接收服务地址（可选）
-        config.notifyUrl = "https://89fde8c.r2.cpolar.top/notify/aliPay";
+        config.appId = System.getenv().getOrDefault("ALI_APP_ID", "REPLACE_ME");
+        // 为避免私钥随源码泄露，优先从环境变量读取。
+        config.merchantPrivateKey = System.getenv().getOrDefault("ALI_MERCHANT_PRIVATE_KEY", "REPLACE_ME");
+        config.alipayPublicKey = System.getenv().getOrDefault("ALI_PUBLIC_KEY", "REPLACE_ME");
+        // 可设置异步通知接收服务地址（可选）
+        config.notifyUrl = System.getenv().getOrDefault("ALI_NOTIFY_URL", "https://example.com/notify/aliPay");
         return config;
     }
 }
