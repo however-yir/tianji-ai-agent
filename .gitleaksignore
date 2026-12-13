@@ -1,0 +1,3 @@
+# Synthetic redaction input in shouldMaskBearerTokensAndSecretKeys.
+# Commit 1705216 marked the identical test fixture. Match only its original line.
+493d09c2aec7f7dc8087d00c319738352843bc3c:src/tjxt/tj-aigc/src/test/java/com/tianji/aigc/handoff/HandoffRedactionTest.java:generic-api-key:24
