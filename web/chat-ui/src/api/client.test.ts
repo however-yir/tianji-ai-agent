@@ -29,6 +29,59 @@ describe("SSE client contract", () => {
     expect(events).toEqual([1004, 1001, 1002]);
   });
 
+  it("preserves UTF-8, split CRLF delimiters and multiline data across byte-sized reads", async () => {
+    const bytes = new TextEncoder().encode(
+      ": keepalive\r\n\r\n" +
+      'data:{"eventType":1004,\r\ndata:"eventData":{"nextAgent":"BUY"}}\r\n\r\n' +
+      'data:{"eventType":1001,"eventData":"你好🌏"}\n\n' +
+      'data:{"eventType":1002}\r\n\r\n',
+    );
+    const stream = new ReadableStream({
+      start(controller) {
+        for (const byte of bytes) controller.enqueue(Uint8Array.of(byte));
+        controller.close();
+      },
+    });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(stream)));
+    const events: unknown[] = [];
+
+    await streamChatEvents({ question: "q", sessionId: "s" }, "", undefined, (event) => events.push(event));
+
+    expect(events).toEqual([
+      { eventType: 1004, eventData: { nextAgent: "BUY" } },
+      { eventType: 1001, eventData: "你好🌏" },
+      { eventType: 1002 },
+    ]);
+  });
+
+  it("stops and cancels inside a batch before any later data can be rendered", async () => {
+    const cancel = vi.fn();
+    const raw = [
+      'data:{"eventType":1005,"eventData":[]}',
+      'data:{"eventType":1006,"eventData":{}}',
+      'data:{"eventType":1007,"eventData":[]}',
+      'data:{"eventType":1003,"eventData":{}}',
+      "data:[DONE]",
+      'data:{"eventType":1002}',
+      'data:{"eventType":1001,"eventData":"late"}',
+      "",
+    ].join("\n\n");
+    const stream = new ReadableStream({
+      start(controller) {
+        controller.enqueue(new TextEncoder().encode(raw));
+      },
+      cancel,
+    });
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(stream)));
+    const types: number[] = [];
+
+    await streamChatEvents({ question: "q", sessionId: "s" }, "", undefined,
+      (event) => types.push(event.eventType ?? 0));
+
+    expect(types).toEqual([1005, 1006, 1007, 1003, 1002]);
+    expect(cancel).toHaveBeenCalledOnce();
+  });
+
   it("drops invalid payloads and fails a stream that never sends STOP", async () => {
     expect(isValidChatEvent({ eventType: 1003, eventData: "not-a-card" })).toBe(false);
     expect(isValidChatEvent({ eventType: 1001, eventData: "" })).toBe(false);

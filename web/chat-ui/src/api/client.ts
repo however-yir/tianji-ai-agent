@@ -114,6 +114,18 @@ export async function requestJson<T>(
 // SSE streaming (POST → ReadableStream)
 // ---------------------------------------------------------------------------
 
+function readEventData(block: string): string {
+  // Most Spring events have one data line. Avoid allocating arrays for each token.
+  if (!block.includes("\n")) {
+    return block.startsWith("data:") ? block.slice(5).trim() : "";
+  }
+  return block
+    .split("\n")
+    .filter((line) => line.startsWith("data:"))
+    .map((line) => line.slice(5).trim())
+    .join("");
+}
+
 export async function streamChatEvents(
   body: {
     question: string;
@@ -153,17 +165,13 @@ export async function streamChatEvents(
     const { value, done } = await reader.read();
     if (done) break;
     buffer += decoder.decode(value, { stream: true });
-    // SSE permits CRLF framing; proxies and encoders may emit either. Normalize once
-    // per chunk so split("\n\n") reliably finds frame boundaries.
+    // Normalize after appending so a CRLF split between reads is still recognized.
     buffer = buffer.replace(/\r\n/g, "\n");
-    const blocks = buffer.split("\n\n");
-    buffer = blocks.pop() || "";
-    for (const block of blocks) {
-      const dataLine = block
-        .split("\n")
-        .filter((l) => l.startsWith("data:"))
-        .map((l) => l.slice(5).trim())
-        .join("");
+    let start = 0;
+    let end: number;
+    while ((end = buffer.indexOf("\n\n", start)) !== -1) {
+      const dataLine = readEventData(buffer.slice(start, end));
+      start = end + 2;
       if (!dataLine || dataLine === "[DONE]") continue;
       try {
         const event = JSON.parse(dataLine) as ChatEventPayload;
@@ -178,6 +186,7 @@ export async function streamChatEvents(
         /* ignore malformed chunk */
       }
     }
+    buffer = buffer.slice(start);
   }
   if (!stopReceived) {
     throw new Error("服务端流式响应未按协议返回 STOP，请稍后重试。");
