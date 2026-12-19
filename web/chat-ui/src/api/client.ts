@@ -160,7 +160,6 @@ export async function streamChatEvents(
   const reader = res.body.getReader();
   const decoder = new TextDecoder();
   let buffer = "";
-  let stopReceived = false;
   for (;;) {
     const { value, done } = await reader.read();
     if (done) break;
@@ -178,8 +177,9 @@ export async function streamChatEvents(
         if (!isValidChatEvent(event)) continue;
         onEvent(event);
         if (event.eventType === 1002) {
-          stopReceived = true;
-          await reader.cancel();
+          await reader.cancel().catch(() => {
+            // STOP is terminal even if the transport fails to close.
+          });
           return;
         }
       } catch {
@@ -188,9 +188,7 @@ export async function streamChatEvents(
     }
     buffer = buffer.slice(start);
   }
-  if (!stopReceived) {
-    throw new Error("服务端流式响应未按协议返回 STOP，请稍后重试。");
-  }
+  throw new Error("服务端流式响应未按协议返回 STOP，请稍后重试。");
 }
 
 export function isValidChatEvent(event: ChatEventPayload): boolean {

@@ -54,8 +54,9 @@ describe("SSE client contract", () => {
     ]);
   });
 
-  it("stops and cancels inside a batch before any later data can be rendered", async () => {
+  it.each([false, true])("ignores the rest of the batch after STOP (cancel rejects: %s)", async (rejectCancel) => {
     const cancel = vi.fn();
+    if (rejectCancel) cancel.mockRejectedValueOnce(new Error("transport closed"));
     const raw = [
       'data:{"eventType":1005,"eventData":[]}',
       'data:{"eventType":1006,"eventData":{}}',
