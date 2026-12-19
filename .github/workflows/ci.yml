@@ -253,9 +253,14 @@ jobs:
           java-version: '17'
           cache: maven
 
+      - name: Install local dependencies for the OWASP scan
+        working-directory: src/tjxt
+        run: mvn -B -ntp -pl tj-aigc -am install
+
       - name: OWASP dependency check advisory
         continue-on-error: true
-        run: mvn -B -ntp -f src/tjxt/tj-aigc/pom.xml org.owasp:dependency-check-maven:check
+        working-directory: src/tjxt
+        run: mvn -B -ntp -f tj-aigc/pom.xml org.owasp:dependency-check-maven:check
 
   advisory-image-scan:
     name: Advisory Container Image Scan

@@ -12,7 +12,7 @@
     "test:run": "vitest run"
   },
   "dependencies": {
-    "dompurify": "^3.4.14",
+    "dompurify": "^3.5.0",
     "highlight.js": "^11.11.1",
     "katex": "^0.16.22",
     "mermaid": "11.16.1",
@@ -40,16 +40,16 @@
     "jsdom": "^29.1.1",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.59.2",
-    "vite": "8.0.16",
+    "vite": "8.1.7",
     "vitest": "^4.1.5"
   },
   "overrides": {
     "@babel/core": "7.29.6",
-    "brace-expansion@^1.1.7": "1.1.18",
-    "brace-expansion@^5.0.5": "5.0.9",
-    "js-yaml": "4.3.1",
+    "brace-expansion@^1.1.7": "1.1.22",
+    "brace-expansion@^5.0.5": "5.1.6",
+    "js-yaml": "4.3.3",
     "nanoid": "3.3.18",
     "postcss": "8.5.23",
-    "undici": "7.29.0"
+    "undici": "7.30.5"
   }
 }
